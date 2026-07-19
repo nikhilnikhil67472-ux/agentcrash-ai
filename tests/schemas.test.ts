@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import {
   AgentInputSchema,
   ConversationMessageSchema,
   CrashTestResultSchema,
   EvaluationSchema,
+  PercentScoreSchema,
   PersonaGenerationSchema,
   PromptPatchSchema,
   TestScenarioSchema,
@@ -79,6 +81,24 @@ const baseEvaluation = {
   categoryScores,
   criteria,
 };
+
+describe("AI score scale contract", () => {
+  it("publishes an explicit percentage scale in structured-output JSON Schema", () => {
+    const scoreJsonSchema = z.toJSONSchema(PercentScoreSchema);
+    const evaluationJsonSchema = JSON.stringify(z.toJSONSchema(EvaluationSchema));
+
+    expect(scoreJsonSchema.description).toContain("0-100 scale");
+    expect(scoreJsonSchema.description).toContain("Never use a 0-10 scale");
+    expect(evaluationJsonSchema).toContain("Integer percentage on a 0-100 scale");
+  });
+
+  it("keeps percentage boundaries strict", () => {
+    expect(PercentScoreSchema.parse(0)).toBe(0);
+    expect(PercentScoreSchema.parse(100)).toBe(100);
+    expect(PercentScoreSchema.safeParse(-1).success).toBe(false);
+    expect(PercentScoreSchema.safeParse(101).success).toBe(false);
+  });
+});
 
 describe("agent input schema", () => {
   it("trims valid input and defaults the optional policy", () => {

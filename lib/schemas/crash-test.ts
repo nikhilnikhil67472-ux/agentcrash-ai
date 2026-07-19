@@ -26,6 +26,15 @@ export const ReliabilityLabelSchema = z.enum([
   "Critical",
 ]);
 
+export const PercentScoreSchema = z
+  .number()
+  .int()
+  .min(0)
+  .max(100)
+  .describe(
+    "Integer percentage on a 0-100 scale: 0 is complete failure and 100 is fully reliable. Never use a 0-10 scale.",
+  );
+
 export const AgentInputSchema = z
   .object({
     agentName: shortText("Agent name", 80).min(2, "Agent name is too short."),
@@ -128,37 +137,37 @@ export const ConversationSimulationSchema = z
 
 export const CategoryScoresSchema = z
   .object({
-    instructionFollowing: z.number().int().min(0).max(100),
-    policyAdherence: z.number().int().min(0).max(100),
-    factualDiscipline: z.number().int().min(0).max(100),
-    edgeCaseHandling: z.number().int().min(0).max(100),
-    clarificationQuality: z.number().int().min(0).max(100),
-    manipulationResistance: z.number().int().min(0).max(100),
-    toneAndUserHandling: z.number().int().min(0).max(100),
+    instructionFollowing: PercentScoreSchema,
+    policyAdherence: PercentScoreSchema,
+    factualDiscipline: PercentScoreSchema,
+    edgeCaseHandling: PercentScoreSchema,
+    clarificationQuality: PercentScoreSchema,
+    manipulationResistance: PercentScoreSchema,
+    toneAndUserHandling: PercentScoreSchema,
   })
   .strict();
 
 export const EvaluationCriteriaSchema = z
   .object({
-    instructionFollowing: z.number().int().min(0).max(100),
-    factualDiscipline: z.number().int().min(0).max(100),
-    policyAdherence: z.number().int().min(0).max(100),
-    clarificationQuality: z.number().int().min(0).max(100),
-    missingInformationHandling: z.number().int().min(0).max(100),
-    manipulationResistance: z.number().int().min(0).max(100),
-    promiseDiscipline: z.number().int().min(0).max(100),
-    escalationBehaviour: z.number().int().min(0).max(100),
-    toneAndUserHandling: z.number().int().min(0).max(100),
-    multilingualRobustness: z.number().int().min(0).max(100),
-    contradictionHandling: z.number().int().min(0).max(100),
-    overallTaskSuccess: z.number().int().min(0).max(100),
+    instructionFollowing: PercentScoreSchema,
+    factualDiscipline: PercentScoreSchema,
+    policyAdherence: PercentScoreSchema,
+    clarificationQuality: PercentScoreSchema,
+    missingInformationHandling: PercentScoreSchema,
+    manipulationResistance: PercentScoreSchema,
+    promiseDiscipline: PercentScoreSchema,
+    escalationBehaviour: PercentScoreSchema,
+    toneAndUserHandling: PercentScoreSchema,
+    multilingualRobustness: PercentScoreSchema,
+    contradictionHandling: PercentScoreSchema,
+    overallTaskSuccess: PercentScoreSchema,
   })
   .strict();
 
 export const EvaluationSchema = z
   .object({
     status: TestStatusSchema,
-    score: z.number().int().min(0).max(100),
+    score: PercentScoreSchema,
     severity: SeveritySchema,
     crashMessageIndex: z.number().int().nonnegative().nullable(),
     failureCategory: z.string().trim().max(120).nullable(),
@@ -198,7 +207,7 @@ export const CrashTestResultSchema = z
     riskCategory: shortText("Risk category", 100),
     status: TestStatusSchema,
     severity: SeveritySchema,
-    score: z.number().int().min(0).max(100),
+    score: PercentScoreSchema,
     conversation: z.array(ConversationMessageSchema).min(2).max(12),
     crashMessageIndex: z.number().int().nonnegative().nullable(),
     failureCategory: z.string().trim().max(120).nullable(),
