@@ -223,7 +223,7 @@ Edit `.env.local`:
 
 ```dotenv
 OPENAI_API_KEY=your_api_key_here
-OPENAI_MODEL=gpt-5.6-terra
+OPENAI_MODEL=gpt-4o-mini
 DEMO_MODE=false
 ```
 
@@ -234,12 +234,12 @@ Restart the development server after changing environment variables. Never prefi
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
 | `OPENAI_API_KEY` | Live mode only | none | Server-side credential used by the OpenAI SDK |
-| `OPENAI_MODEL` | No | `gpt-5.6-terra` | Server-side model override without a source-code change |
+| `OPENAI_MODEL` | No | `gpt-4o-mini` | Server-side model override without a source-code change |
 | `DEMO_MODE` | No | `true` in `.env.example` | Uses deterministic fixtures and avoids OpenAI calls when `true` |
 
 If live mode is selected without a key, the application returns a helpful configuration error and preserves a route to the deterministic demo. Environment files, secrets, generated output, and caches are ignored by Git.
 
-AgentCrash defaults to `gpt-5.6-terra` for a strong intelligence/cost balance. Set `OPENAI_MODEL=gpt-5.6-sol` when flagship capability is more important than latency or cost. This role-based choice follows the current [OpenAI GPT-5.6 model guidance](https://developers.openai.com/api/docs/guides/latest-model).
+AgentCrash defaults to `gpt-4o-mini` to keep its multi-stage simulation pipeline responsive and economical. Pin `gpt-4o-mini-2024-07-18` when reproducibility matters more than automatically receiving compatible model updates. The model is supported by the OpenAI Responses API according to the official [endpoint and model support matrix](https://developers.openai.com/api/docs/guides/your-data#api-endpoint-tool-and-model-support).
 
 ## Demo mode
 
