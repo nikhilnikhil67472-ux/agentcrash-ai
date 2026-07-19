@@ -1,0 +1,13 @@
+# Firebase App Hosting runtime configuration.
+# Keep OPENAI_API_KEY in Secret Manager; never add it to this file.
+env:
+  - variable: DEMO_MODE
+    value: "true"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: OPENAI_MODEL
+    value: "gpt-5.6-terra"
+    availability:
+      - BUILD
+      - RUNTIME

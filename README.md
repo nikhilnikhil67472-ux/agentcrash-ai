@@ -303,6 +303,23 @@ Enter `true` when prompted. For live mode, also add `OPENAI_API_KEY` and optiona
 
 No localhost URL is used by the application at runtime. Metadata, a product favicon, and social-preview metadata are included in the app shell.
 
+### Firebase App Hosting
+
+Firebase App Hosting is configured for the full Next.js application, including its server-only API routes. It requires a Firebase project on the Blaze plan. The checked-in `apphosting.yaml` deploys the reliable credential-free demo; keep live `OPENAI_API_KEY` values in Firebase Secret Manager.
+
+```bash
+npm ci
+npm run build
+firebase deploy --only apphosting:agentcrash-ai --project agentcrash-ai-nikhil-2026
+```
+
+The backend is configured for local-source deployment in `firebase.json`. Use `asia-southeast1` when creating the backend for the lowest currently supported latency from India. For a live-AI deployment, create and grant the secret instead of placing it in YAML:
+
+```bash
+firebase apphosting:secrets:set OPENAI_API_KEY --project agentcrash-ai-nikhil-2026
+firebase apphosting:secrets:grantaccess OPENAI_API_KEY --backend agentcrash-ai --project agentcrash-ai-nikhil-2026
+```
+
 ## Screenshots
 
 Capture these after the final production deployment so the README reflects the shipped interface:

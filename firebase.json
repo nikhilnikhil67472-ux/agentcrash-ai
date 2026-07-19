@@ -1,0 +1,19 @@
+{
+  "apphosting": [
+    {
+      "backendId": "agentcrash-ai",
+      "rootDir": ".",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".next",
+        ".vinext",
+        "dist",
+        "outputs",
+        "work",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ]
+}
