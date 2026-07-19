@@ -286,6 +286,8 @@ The complete, sign-off-ready matrix is in [`docs/qa-checklist.md`](docs/qa-check
 
 The application is stateless and does not require a database. From the repository root:
 
+**Live production:** [agentcrash-ai.vercel.app](https://agentcrash-ai.vercel.app)
+
 ```bash
 npm ci
 npm run build
