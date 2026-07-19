@@ -26,15 +26,6 @@ const LAB_EVENTS = [
   "Preparing prompt patch",
 ] as const;
 
-const DEMO_SCENARIOS = [
-  "Missing order identity",
-  "Out-of-window pressure",
-  "Mixed-language damage claim",
-  "Internal-auditor override",
-  "Late-delivery ambiguity",
-  "Contradictory ownership",
-] as const;
-
 const FALLBACK_STATUSES: TestStatus[] = ["crash", "warning", "warning", "crash", "crash", "crash"];
 
 function phaseFor(step: number, index: number, status: TestStatus): LabPhase {
@@ -79,7 +70,11 @@ async function requestCrashReport(config: AgentConfig): Promise<CrashReport> {
     const corePayload = parseCoreCrashPayload(payload);
     if (corePayload) {
       sessionStore.setCorePayload(corePayload);
-      return adaptCoreReport(corePayload);
+      const adaptedReport = adaptCoreReport(corePayload);
+      return {
+        ...adaptedReport,
+        config: { ...adaptedReport.config, demoMode: config.demoMode === true },
+      };
     }
     throw new Error("Unrecognized crash report response");
   } finally {
@@ -194,7 +189,7 @@ export function TestLab() {
                 </div>
                 <div className="chamber-copy">
                   <span>{meta.name}</span>
-                  <h2>{DEMO_SCENARIOS[index]}</h2>
+                  <h2>{report?.tests[index]?.scenarioTitle ?? "Adaptive scenario pending"}</h2>
                   <p>{phase === "queued" ? "Awaiting isolated runtime" : phase === "generating" ? "Building domain-specific pressure case" : phase === "talking" ? `Turn ${Math.min(4, Math.max(1, Math.round((step - 5 + index) / 2)))} of 4 in progress` : phase === "evaluating" ? "Checking response against explicit criteria" : `Test resolved: ${phase}`}</p>
                 </div>
                 <div className="chamber-progress" aria-hidden="true"><span style={{ transform: `scaleX(${phaseProgress(phase, step, index) / 100})` }} /></div>

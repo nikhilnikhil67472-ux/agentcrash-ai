@@ -1585,6 +1585,10 @@ a {
 .retest-bar h2 { margin: 3px 0 2px; font-size: 19px; font-weight: 610; letter-spacing: -.025em; }
 .retest-bar p { margin: 0; color: var(--muted); font-size: 10px; }
 .retest-actions { display: flex; align-items: center; gap: 9px; }
+.retest-error { display: flex; align-items: flex-start; gap: 11px; border: 1px solid rgba(255,90,95,.3); border-radius: 8px; margin-top: 10px; padding: 13px 15px; color: var(--crash-bright); background: var(--crash-soft); }
+.retest-error > svg { flex: 0 0 auto; margin-top: 2px; }
+.retest-error strong { font-size: 11px; }
+.retest-error p { margin: 2px 0 0; color: #d9a7aa; font-size: 10px; }
 
 /* Re-test overlay */
 .retest-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(3,4,5,.82); backdrop-filter: blur(12px); }
@@ -1626,6 +1630,20 @@ a {
 .comparison-grid { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(330px,.75fr); gap: 10px; margin-top: 10px; }
 .comparison-category-panel,
 .remaining-risk-panel { padding: 20px; }
+.reliability-chart { min-height: 360px; padding-top: 8px; }
+.reliability-chart .recharts-cartesian-axis-tick-value,
+.reliability-chart .recharts-legend-item-text { font-family: var(--font-code); }
+.reliability-chart .recharts-default-tooltip { box-shadow: 0 14px 38px rgba(0,0,0,.34); }
+.reliability-chart-loading {
+  display: grid;
+  min-height: 360px;
+  place-items: center;
+  color: var(--subtle);
+  font-family: var(--font-code);
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
 .remaining-risk-panel > p { margin: 18px 0 0; color: var(--muted); font-size: 12px; }
 .remaining-risk-panel ul { display: flex; flex-direction: column; gap: 9px; list-style: none; margin: 16px 0; padding: 0; }
 .remaining-risk-panel li { display: flex; align-items: flex-start; gap: 8px; border: 1px solid rgba(244,187,95,.17); border-radius: 6px; padding: 10px; color: #d9c49d; background: var(--warning-soft); font-size: 10px; }
@@ -1809,4 +1827,3 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
-

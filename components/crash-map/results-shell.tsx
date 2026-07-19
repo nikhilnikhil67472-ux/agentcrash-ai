@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FlaskConical, Plus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { DEMO_COMPARISON, DEMO_REPORT } from "@/components/agentcrash/demo-data";
+import { DEMO_AGENT, DEMO_COMPARISON, DEMO_REPORT } from "@/components/agentcrash/demo-data";
 import { adaptCoreComparison, parseCoreComparison } from "@/components/agentcrash/core-adapter";
 import { sessionStore } from "@/components/agentcrash/storage";
 import type { ComparisonReport, CrashReport, CrashTestResult } from "@/components/agentcrash/types";
@@ -75,6 +75,7 @@ export function ResultsShell() {
   const [view, setView] = useState<ResultsView>("map");
   const [selectedTest, setSelectedTest] = useState<CrashTestResult | null>(null);
   const [isApplying, setIsApplying] = useState(false);
+  const [retestError, setRetestError] = useState<string | null>(null);
   const [retestStep, setRetestStep] = useState(0);
   const mainRef = useRef<HTMLElement>(null);
 
@@ -107,14 +108,26 @@ export function ResultsShell() {
   const applyPatch = async () => {
     setIsApplying(true);
     setRetestStep(0);
+    setRetestError(null);
+    const isBuiltInDemo =
+      report.config.agentName === DEMO_AGENT.agentName &&
+      report.config.systemPrompt === DEMO_AGENT.systemPrompt;
     try {
       const [nextComparison] = await Promise.all([
-        requestRetest().catch(() => DEMO_COMPARISON),
+        requestRetest(),
         new Promise<void>((resolve) => window.setTimeout(resolve, 3100)),
       ]);
       setComparison(nextComparison);
       sessionStore.setComparison(nextComparison);
       setView("comparison");
+    } catch {
+      if (isBuiltInDemo) {
+        setComparison(DEMO_COMPARISON);
+        sessionStore.setComparison(DEMO_COMPARISON);
+        setView("comparison");
+      } else {
+        setRetestError("Your current report is unchanged. Check the network or API configuration, then retry the equivalent test.");
+      }
     } finally {
       setIsApplying(false);
     }
@@ -148,7 +161,7 @@ export function ResultsShell() {
       <main id="results-content" ref={mainRef} tabIndex={-1}>
         {view === "map" && <CrashMap report={report} onInspect={inspectTest} onPatch={() => setView("patch")} onExport={exportReport} />}
         {view === "replay" && selectedTest && <ConversationReplay test={selectedTest} onBack={() => setView("map")} onPatch={() => setView("patch")} />}
-        {view === "patch" && <PromptPatch patch={report.patch} onBack={() => setView("map")} onApply={() => void applyPatch()} isApplying={isApplying} />}
+        {view === "patch" && <PromptPatch patch={report.patch} onBack={() => setView("map")} onApply={() => void applyPatch()} isApplying={isApplying} errorMessage={retestError} />}
         {view === "comparison" && <ComparisonView comparison={comparison} />}
       </main>
 

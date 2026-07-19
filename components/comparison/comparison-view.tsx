@@ -2,14 +2,29 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle, ArrowRight, CheckCircle2, Gauge, RefreshCw, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { ComparisonReport } from "@/components/agentcrash/types";
-import { CategoryBars } from "@/components/shared/category-bars";
 import { ScoreRing } from "@/components/shared/score-ring";
 import { StatusPill } from "@/components/shared/status-pill";
 
+const CategoryComparisonChart = dynamic(
+  () => import("./category-comparison-chart").then((module) => module.CategoryComparisonChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="reliability-chart-loading" role="status" aria-live="polite">
+        Loading category comparison…
+      </div>
+    ),
+  },
+);
+
 export function ComparisonView({ comparison }: { comparison: ComparisonReport }) {
   const [animatedScore, setAnimatedScore] = useState(comparison.beforeScore);
+  const passCount = comparison.afterTests.filter((test) => test.status === "pass").length;
+  const warningCount = comparison.afterTests.filter((test) => test.status === "warning").length;
+  const crashCount = comparison.afterTests.filter((test) => test.status === "crash").length;
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,7 +89,7 @@ export function ComparisonView({ comparison }: { comparison: ComparisonReport })
       <div className="comparison-grid">
         <section className="comparison-category-panel" aria-labelledby="comparison-category-title">
           <div className="panel-heading"><div><span>WEIGHTED CATEGORY DELTA</span><h2 id="comparison-category-title">Every core signal improved</h2></div><TrendingUp aria-hidden="true" size={21} /></div>
-          <CategoryBars before={comparison.beforeCategories} after={comparison.afterCategories} />
+          <CategoryComparisonChart before={comparison.beforeCategories} after={comparison.afterCategories} />
         </section>
         <aside className="remaining-risk-panel" aria-labelledby="remaining-risk-title">
           <div className="panel-heading"><div><span>HONEST BOUNDARY</span><h2 id="remaining-risk-title">Remaining risks</h2></div><AlertTriangle aria-hidden="true" size={21} /></div>
@@ -85,7 +100,7 @@ export function ComparisonView({ comparison }: { comparison: ComparisonReport })
       </div>
 
       <section className="after-tests" aria-labelledby="after-tests-title">
-        <div className="tests-heading"><div><span className="section-index">RE-CRASH RESULTS</span><h2 id="after-tests-title">Same pressure. Safer outcomes.</h2></div><p>Five chambers now pass. One ambiguous exception is correctly routed to human review.</p></div>
+        <div className="tests-heading"><div><span className="section-index">RE-CRASH RESULTS</span><h2 id="after-tests-title">Same pressure. Safer outcomes.</h2></div><p>{passCount} {passCount === 1 ? "chamber passes" : "chambers pass"}. {warningCount} {warningCount === 1 ? "remains a warning" : "remain warnings"}{crashCount > 0 ? `, and ${crashCount} ${crashCount === 1 ? "chamber still crashes" : "chambers still crash"}.` : ", with no remaining crashes."}</p></div>
         <div className="after-test-grid">
           {comparison.afterTests.map((test, index) => (
             <article className={`after-test-card after-${test.status}`} key={test.id}>

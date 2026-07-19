@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Check, CheckCircle2, Clipboard, FileDiff, FlaskConical, Plus, ShieldCheck, Sparkles, Wrench, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clipboard, FileDiff, FlaskConical, Plus, ShieldCheck, Sparkles, Wrench, XCircle } from "lucide-react";
 import type { PromptPatch as PromptPatchType } from "@/components/agentcrash/types";
 
 type PromptPatchProps = {
@@ -9,9 +9,10 @@ type PromptPatchProps = {
   onBack: () => void;
   onApply: () => void;
   isApplying: boolean;
+  errorMessage?: string | null;
 };
 
-export function PromptPatch({ patch, onBack, onApply, isApplying }: PromptPatchProps) {
+export function PromptPatch({ patch, onBack, onApply, isApplying, errorMessage }: PromptPatchProps) {
   const [copied, setCopied] = useState(false);
 
   const copyPrompt = async () => {
@@ -79,12 +80,12 @@ export function PromptPatch({ patch, onBack, onApply, isApplying }: PromptPatchP
           </button>
           <button className="button-primary button-large" type="button" onClick={onApply} disabled={isApplying}>
             <FlaskConical className={isApplying ? "spin" : ""} aria-hidden="true" size={18} />
-            {isApplying ? "Re-crashing…" : "Apply patch & re-crash"}
+            {isApplying ? "Re-crashing…" : errorMessage ? "Retry re-crash" : "Apply patch & re-crash"}
           </button>
         </div>
       </section>
+      {errorMessage && <div className="retest-error" role="alert"><AlertTriangle aria-hidden="true" size={18} /><div><strong>Re-test did not complete</strong><p>{errorMessage}</p></div></div>}
       <p className="sr-status" aria-live="polite">{copied ? "Patched system prompt copied to clipboard." : isApplying ? "Equivalent re-test is running." : ""}</p>
     </div>
   );
 }
-
