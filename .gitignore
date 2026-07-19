@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Next.js and build output
+.next/
+out/
+dist/
+.vercel/
+
+# Test and coverage output
+coverage/
+.vitest/
+playwright-report/
+test-results/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Local tooling and caches
+.turbo/
+.cache/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local deployment artifacts
+*.tgz
+*.tar.gz
+
